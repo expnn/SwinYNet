@@ -1,7 +1,6 @@
 /debug
 .DS_Store
 /data
-/cache
 /.idea
 sync_to_remote.fish
 **/.ipynb_checkpoints
