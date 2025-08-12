@@ -1,0 +1,10 @@
+*.pkl binary
+*.h5 binary
+
+# Jupyter notebook
+
+# For text count
+# *.ipynb text  # uncomment this line will result in count the notebook as regular source code
+
+# To ignore it use below
+*.ipynb linguist-documentation

@@ -1,0 +1,67 @@
+run:
+  gpus: 1  # 目前仅支持一个 GPU 或者仅使用 CPU (设置gpu=0). 暂不支持分布式推理.
+  device: "cuda:0"        # 如果使用 NVIDIA 显卡推理, 建议使用默认的 'cuda:0', 其他参数没有测试, 不保证可以运行.
+  num_preprocessor: 3     # 预处理(包括数据加载)使用的进程程数
+  prefetch_pool_size: 4   # 预处理器对应的 dataloader 使用的预加载数据条数.
+  num_postprocessor: 8    # 后处理进程程数
+
+preprocessor:
+  # 读取的输入包含多个偏振时, 合并多个偏振数据的方法. 目前仅支持 AABB 和 AABBCRCI 格式的数据.
+  merge_polarization_method: 'scaled-mean'
+  max_time_tokens: 80
+  patch_time_size: 96
+
+postprocessor:
+  # 绘图时对动态谱进行归一化使用的参数. ve 是 Visual Enhancement (视觉增强) 的缩写.
+  ve:
+    normalizer_kwargs:
+      vmin_threshold: 0.2
+      vmax_threshold: 0.95
+      norm_along_time_first: true
+    downsample_factor: [ 4, 4 ]
+  thresholds:
+    cls_prob: 0.5
+    seg_prob: 0.5
+    patch_cls_prob: 0.5
+
+
+  # 内置绘图函数使用的参数. 一般不需要修改， 如果用户觉得生成的图像尺寸等不合适，可更加需要修改。
+  plot:
+    dpi: null
+    vertical_margin: null
+    horizontal_margin: null
+    min_fig_height: null
+    min_fig_width: null
+    text_axes_height_ratio: 0.3
+    xlabel: "Time (s)"
+    ylabel: "Frequency (MHz)"
+    title: null
+
+  # 对模型预测结果进行 dm/toa 等参数拟合时, 需要的参数
+  fitting:
+    # 以下参数仅对 threshold 方法有效
+    pixel_threshold: 0.5  # 模型像素级预测的结果中, 被认为是信号的阈值.
+
+    # 分割出的信号时间和频率跨度超过一定阈值, 直接被丢弃.
+    min_signal_time_span: 0.02  # 最短时间跨度
+    min_signal_freq_span: 30.0  # 最小频率跨度
+
+    # 拟合误差大的脉冲会被丢弃
+    dm_max_err: 30    # 拟合得到的信号, dm  误差超过该值的, 被认为不太可能在一条预期的曲线上, 这样的脉冲被丢弃
+    toa_max_err: 0.3  # 拟合得到的信号, toa 误差超过该值的, 被认为不太可能在一条预期的曲线上, 这样的脉冲被丢弃
+
+model:
+  name: "frbd.model.swin.SwinYNetDetector"
+  args:
+    img_size: [ 7680, 2048 ]
+    in_channels: 1
+    out_channels: 2
+    patch_size: [ 6, 4 ]
+    window_size: 16
+    feature_size: 12
+    max_crop_seq_len: 124
+    max_time_segments: 80
+    num_freq_segments: 32
+    use_checkpoint: True
+  model_save_subdir: 'simu_burst-swin_ynet+full'
+  pretrained_path: '2025-05-08-12.43.17-te8hjj4j/model-0094-678585.pt'

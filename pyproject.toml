@@ -1,0 +1,142 @@
+[project]
+name = "frb_detect"
+version = "1.0.0"
+description = "A Transformer-based model for FRB detection. "
+authors = [{ name = "Yunchuan Chen", email = "chenych11@gmail.com" }]
+requires-python = ">= 3.11"
+
+dependencies = [
+    "matplotlib==3.9.2",
+    "monai==1.3.2",
+    "num2tex==0.8",
+    "numpy==2.1.3",
+    "pandas==2.2.3",
+    "polars[plot,numpy,pandas]==1.31.0",
+    "PyYAML==6.0.1",
+    "scipy==1.14.1",
+    "scikit-image==0.24.0",
+    "torch==2.4.1",
+    "torchmetrics==1.4.3",
+    "tqdm==4.66.4",
+    "scikit-learn==1.5.2",
+    "wandb==0.18.3",
+    "zarr==3.0.8",
+    "h5py==3.14.0",
+    "hdf5plugin==5.1.0",
+    "einops==0.8.0",
+    "numexpr==2.10.1",
+    "Bottleneck==1.5.0",
+    "dataclasses-json==0.6.7",
+    "sqlalchemy==2.0.32",
+    # "jsonargparse==4.40.0",
+    # "rich==13.7.1",
+    "astropy==7.1.0",
+    "sigpyproc @ git+https://github.com/FRBs/sigpyproc3@v1.2.0",
+    # "scanf==1.6.0",
+    "pyerfa==2.0.1.6",
+]
+
+[project.scripts]
+swinynet = "frbd.main:main"
+
+[build-system]
+requires = ["hatchling"]
+build-backend = "hatchling.build"
+
+[tool.hatch.build]
+skip-excluded-dirs = true
+
+[tool.hatch.metadata]
+allow-direct-references = true
+
+[tool.hatch.build.targets.sdist]
+include = [
+  "/",
+]
+exclude = [
+    "/data",
+    "/cache",
+    "/dist",
+    "/src/notebook", "/src/temp",
+    "/.jj", "/.git", "/.venv", "./dist"
+]
+packages = ["/frbd"]
+
+[tool.hatch.build.targets.wheel]
+packages = ["/frbd"]
+
+[tool.uv.sources]
+torch = [
+    { index = "pytorch-darwin", marker = "sys_platform == 'darwin'" },
+    { index = "pytorch-cu124", marker = "sys_platform != 'darwin'" },
+]
+torchvision = [
+    { index = "pytorch-darwin", marker = "sys_platform == 'darwin'" },
+    { index = "pytorch-cu124", marker = "sys_platform != 'darwin'" },
+]
+
+pyerfa = [{ index = "pyerfa" }]
+
+[[tool.uv.index]]
+name = "pytorch-darwin"
+url = "https://pypi.org/simple"
+explicit = true
+
+[[tool.uv.index]]
+name = "pytorch-cu124"
+url = "https://download.pytorch.org/whl/cu124"
+explicit = true
+
+[[tool.uv.index]]
+name = "pyerfa"
+url = "https://pypi.anaconda.org/liberfa/simple"
+explicit = true
+
+[tool.ruff]
+preview = true
+src = ["."]
+extend-exclude = [".jj", "./cache", "./data"]
+line-length = 120
+
+[tool.ruff.lint]
+extend-select = [
+    "B",
+    "BLE",
+    "C4",
+    "E",
+    "ERA",
+    "I",
+    "ICN",
+    "INP",
+    "ISC",
+    "N",
+    "NPY",
+    "PGH",
+    "PIE",
+    # "PTH",  # 该规则集会对 os.path.abspath(), os.path.join() 等经常使用且非常熟悉的函数的使用报警.
+    "Q",
+    "RET",
+    "RSE",
+    "RUF",
+    "S",
+    "SIM",
+    "T20",
+    "TCH",
+    "TID",
+    "YTT",
+]
+
+extend-ignore = [
+    "INP001", # 允许隐式的 package. 避免创建很多空的 __init__.py 文件. 目前我没有发现不使用 __init__.py 文件有什么问题
+    "RET505", # 允许多余的 else. 个人觉得 if-else 匹配，代码层级更清楚，更容易判断程序的逻辑完备性.
+    "ERA001", # 允许注释掉的代码
+    "S101",   # 允许使用 assert
+    "RUF013", # 允许隐式的可选值.
+    "T201",   # 允许 print 函数. 这个对于实验性代码非常有用.
+    "T203",   # 允许 pprint 函数. 这个对于实验性代码非常有用.
+    "RUF003", # 注释里允许中文逗号.
+    "E501",   # Line too long, 按理不应该忽略该规则, 但是貌似它对中文的长度检测不正确, 会导致大量误报. 因此手工依赖 IDE 而非 该规则.
+]
+
+[tool.ruff.format]
+docstring-code-format = true
